@@ -448,7 +448,60 @@ guarantee relies on the existence of a separating hyperplane (linear separabilit
 there is \emph{no} $\boldsymbol w$ (and $b$) satisfying $t_i(\boldsymbol w^\top \boldsymbol x_i + b)>0$ for all $i$, so the
 algorithm keeps encountering misclassified points and continues updating indefinitely (it does not terminate/converge).
 
-\section{Q3.3 For discrete random variables, define entropy, cross-entropy, and Kullback-Leibler divergence, and prove the Gibbs inequality (i.e., that KL divergence is non-negative). [20]}
+\section{Q3.3 For the Bernoulli distribution, the categorical distribution, and the normal distribution, state what values they are distributions over, what their parameters are, and write down the formula defining the probability (or probability density) of a value. [5]}
+
+\subsection*{1. Bernoulli Distribution}
+
+The Bernoulli distribution is a discrete distribution over binary values:
+\[
+x \in \{0,1\}.
+\]
+It has one parameter $p \in [0,1]$, representing the probability of $x=1$ (and $1-p$ for $x=0$).
+
+Its probability mass function (PMF) is:
+\[
+\boxed{P(x\mid p)=p^x(1-p)^{1-x}.}
+\]
+
+\subsection*{2. Categorical Distribution}
+
+The categorical distribution is a discrete distribution over $K$ possible categories:
+\[
+x \in \{1,2,\ldots,K\}.
+\]
+Its parameters are the probabilities $\boldsymbol{p}=(p_1,\ldots,p_K)$, where:
+\[
+p_k \geq 0, \qquad \sum_{k=1}^{K}p_k=1.
+\]
+
+The outcome can also be represented as a one-hot encoded vector $\boldsymbol{x}=(x_1,\ldots,x_K)$, where $x_k=1$ for the selected category and $0$ otherwise, with $\sum_{k=1}^{K}x_k=1$.
+
+Its probability mass function (PMF) is:
+\[
+\boxed{
+P(\boldsymbol{x}\mid\boldsymbol{p})
+=\prod_{k=1}^{K}p_k^{x_k}.
+}
+\]
+
+\subsection*{3. Normal (Gaussian) Distribution}
+
+The normal distribution is a continuous distribution over real numbers:
+\[
+x \in \mathbb{R}.
+\]
+It has two parameters: the mean $\mu \in \mathbb{R}$ and variance $\sigma^2>0$.
+
+Its probability density function (PDF) is:
+\[
+\boxed{
+p(x\mid\mu,\sigma^2)=
+\frac{1}{\sqrt{2\pi\sigma^2}}
+\exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right).
+}
+\]
+
+\section{Q3.4 For discrete random variables, define entropy, cross-entropy, and Kullback-Leibler divergence, and prove the Gibbs inequality (i.e., that KL divergence is non-negative). [20]}
 
 Entropy \( H(P) \) for a discrete random variable with probability distribution \( P \) is defined as:
 \[
@@ -482,8 +535,61 @@ H(P) - H(P,Q) &= \sum_x P(x) \log \frac{Q(x)}{P(x)} \\
 
 since \( \sum_x P(x) = 1 \) and \( \sum_x Q(x) = 1 \). The inequality is strict unless \( P(x) = Q(x) \) for all \( x \), which proves Gibbs Inequality.
 
+\section{Q3.5 Can the entropy of a discrete random variable be negative? Can the entropy of a continuous random variable be negative? Prove your answer in the discrete case and give a concrete example in the continuous case. [10]}
 
-\section{Q3.4 Explain the notion of likelihood in machine learning. What likelihood are we estimating, and why do we do it? [10]}
+\subsection*{1. Discrete Random Variable}
+
+The entropy of a discrete random variable cannot be negative. It is defined as:
+\[
+H(X) = -\sum_x P(x)\log P(x).
+\]
+
+Since $0 \leq P(x) \leq 1$, we have $\log P(x) \leq 0$. Therefore:
+\[
+-P(x)\log P(x) \geq 0.
+\]
+
+Summing over all possible outcomes gives:
+\[
+\boxed{H(X) = -\sum_x P(x)\log P(x) \geq 0.}
+\]
+
+Equality holds when the variable is deterministic (one outcome has probability $1$).
+
+\subsection*{2. Continuous Random Variable}
+
+Unlike discrete entropy, the \textbf{differential entropy} of a continuous random variable can be negative:
+\[
+h(X) = -\int_{-\infty}^{\infty} p(x)\log p(x)\,dx.
+\]
+
+This is possible because probability density values can exceed $1$.
+
+\subsection*{3. Concrete Example}
+
+Consider a uniform random variable:
+\[
+X \sim U\left(0,\frac{1}{2}\right),
+\]
+with probability density:
+\[
+p(x) =
+\begin{cases}
+2, & 0 \leq x \leq \frac{1}{2},\\
+0, & \text{otherwise}.
+\end{cases}
+\]
+
+Its differential entropy is:
+\begin{align*}
+h(X) &= -\int_0^{1/2} 2\log 2\,dx\\
+     &= -2\log 2 \left[\frac{1}{2}\right]\\
+     &= -\log 2 < 0.
+\end{align*}
+
+\textbf{Conclusion:} Discrete entropy is always non-negative, whereas continuous differential entropy can be negative, as demonstrated by the uniform distribution above.
+
+\section{Q3.6 Explain the notion of likelihood in machine learning. What likelihood are we estimating, and why do we do it? [10]}
 
 Likelihood in the context of maximum likelihood estimation (MLE) is a function that measures the probability of observing the given data under different parameter values of a statistical model. For a set of independent and identically distributed (i.i.d) data points \( X = \{x_1, x_2, \ldots, x_N\} \), the likelihood of a parameter \( w \) is defined as:
 
@@ -496,7 +602,7 @@ where \( P_{\text{model}}(x_i; w) \) is the probability of observing the specifi
 In MLE, we seek the parameter \( w \) that maximizes this likelihood function, which is equivalent to maximizing the probability of observing the given data. While the likelihood itself is not a probability distribution, it serves as a scoring function that indicates how well the model with a particular set of parameters explains the observed data. Maximizing the likelihood function leads to finding the parameter values that make the observed data most probable under the assumed model.
 
 
-\section{Q3.5 Describe maximum likelihood estimation as minimizing NLL, cross-entropy, and KL divergence and explain whether they differ or are the same and why. [20]}
+\section{Q3.7 Describe maximum likelihood estimation as minimizing NLL, cross-entropy, and KL divergence and explain whether they differ or are the same and why. [20]}
 Let $x_1,\dots,x_N$ be i.i.d.\ samples from an (unknown) data distribution $p_{\text{data}}(x)$.
 We fit a probabilistic model $p_{\text{model}}(x;w)$.
 
@@ -623,7 +729,7 @@ w_{\text{MLE}} = \arg \max_w p_{\text{model}}(t | x; w) = \arg \max_w \prod_{i=1
 
 Where \( H(\hat{p}_{\text{data}}) \) is the entropy of the empirical data distribution and \( D_{KL} \) is the Kullback-Leibler divergence. The terms are defined such that the conditional entropy is \( H(\hat{p}_{\text{data}}) = \mathbb{E}_{(x,t) \sim \hat{p}_{\text{data}}}[-\log(\hat{p}_{\text{data}}(t | x))] \) and the conditional cross-entropy is \( H(\hat{p}_{\text{data}}, p_{\text{model}}) = \mathbb{E}_{(x,t) \sim \hat{p}_{\text{data}}}[-\log(p_{\text{model}}(t | x; w))] \). The negative log-likelihood (NLL) is equivalent to cross-entropy or Kullback-Leibler divergence in the context of MLE.
 }
-\section{Q3.6 Provide an intuitive justification for why cross-entropy is a good optimization objective in machine learning. What distributions do we compare in cross-entropy? Why is it good when the cross-entropy is low? [5]}
+\section{Q3.8 Provide an intuitive justification for why cross-entropy is a good optimization objective in machine learning. What distributions do we compare in cross-entropy? Why is it good when the cross-entropy is low? [5]}
 
 Cross-entropy is a good optimization objective in machine learning because it measures how well the predicted probability distribution from a model matches the true distribution of the target labels. Intuitively, it quantifies the difference between what the model believes (its predicted probabilities) and the actual outcomes.
 
@@ -637,7 +743,7 @@ When the cross-entropy is low, it means the predicted probabilities are close to
 
 In essence, minimizing cross-entropy encourages the model to assign high probabilities to correct labels, leading to better classification accuracy and more confident predictions aligned with the true data distribution.
 
-\section{Q3.7 Considering binary logistic regression model, write down its parameters (including their size) and explain how prediction is performed (including the formula for the sigmoid function). [10]}
+\section{Q3.9 Considering binary logistic regression model, write down its parameters (including their size) and explain how prediction is performed (including the formula for the sigmoid function). [10]}
 In binary logistic regression we model the conditional class probabilities for two classes
 $C_0$ and $C_1$ using a linear score followed by a sigmoid.
 
@@ -708,7 +814,7 @@ The final prediction \( \hat{y} \) is given by:
 The output of the linear part \( x^T w + b \) can be interpreted as logits, which are the log odds of the probability that \( x \) belongs to class \( C_1 \) before the sigmoid transformation. Logits can take any real value, and transforming them through the sigmoid function maps them to the \((0, 1)\) interval, representing probabilities.
 }
 
-\section{Q3.8 Write down an $L^2$-regularized minibatch SGD algorithm for training a binary logistic regression model, including the explicit formulas (i.e., formulas you would need to code it in \texttt{numpy}) of the loss function and its gradient. [20]}
+\section{Q3.10 Write down an $L^2$-regularized minibatch SGD algorithm for training a binary logistic regression model, including the explicit formulas (i.e., formulas you would need to code it in \texttt{numpy}) of the loss function and its gradient. [20]}
 To train the logistic regression, we use MLE (maximum likelihood estimation). The loss for a minibatch $\mathcal{X} = \{(\vec{x}_1, t_1), (\vec{x}_2, t_2), \ldots, (\vec{x}_N, t_N)\}$ is given by
 $$
 E({w}) = \frac{1}{N} \sum_{i} -\log(p(C_{t_i} | {x}_i; {w})) + \frac{\lambda}{2} \| {w} \|^2
@@ -785,7 +891,7 @@ Therefor the gradient of the loss function is:
 \]
 }
 
-\section{Q3.9 Compare and contrast perceptron and logistic regression by discussing: (a) what each algorithm optimizes, (b) whether each provides probability estimates, (c) whether each is guaranteed to converge, and (d) the quality of solutions each finds. [10]}
+\section{Q3.11 Compare and contrast perceptron and logistic regression by discussing: (a) what each algorithm optimizes, (b) whether each provides probability estimates, (c) whether each is guaranteed to converge, and (d) the quality of solutions each finds. [10]}
 Consider binary classification with inputs $\boldsymbol x\in\mathbb{R}^D$ and labels $t\in\{-1,+1\}$ (perceptron)
 or $t\in\{0,1\}$ (logistic regression).
 
@@ -833,7 +939,7 @@ or likelihood; the final solution depends on the order of examples and updates, 
 This typically yields more stable solutions, better-calibrated outputs, and often better generalization than perceptron,
 especially on noisy or non-separable data.c
 
-\section{Q3.10 Explain in intuitive terms why we use the logarithm when working with likelihoods in machine learning. What are the computational and optimization advantages of using negative log-likelihood instead of directly maximizing the likelihood? [5]}
+\section{Q3.12 Explain in intuitive terms why we use the logarithm when working with likelihoods in machine learning. What are the computational and optimization advantages of using negative log-likelihood instead of directly maximizing the likelihood? [5]}
 Given i.i.d.\ data, the likelihood is a product of per-example probabilities,
 \[
 p(X;w)=\prod_{i=1}^N p(x_i;w).
@@ -857,7 +963,85 @@ which has several advantages:
 \end{itemize}
 
 \part{Lecture 4}
-\section{Q4.1 Define mean squared error and show how it can be derived using MLE. What assumptions do we make during such derivation? [10]}
+\section{Q4.1 Explain what a generalized linear model is. Then, for linear regression, binary logistic regression, and $K$-class logistic regression, state the activation function used, the probability distribution whose parameters the model predicts, and the loss function obtained by maximum likelihood estimation. [10]}
+
+ \textbf{generalized linear model (GLM)} uses a linear predictor
+\[
+\bar{y}=\boldsymbol{w}^\top\boldsymbol{x}+b,
+\]
+which is transformed by an activation function to predict the parameters of a probability distribution.
+
+\subsection*{1. Linear Regression}
+
+Linear regression uses the \textbf{identity activation function}:
+\[
+f(\bar{y})=\bar{y}.
+\]
+
+The model assumes a \textbf{normal (Gaussian) distribution}, predicting its mean:
+\[
+t\mid\boldsymbol{x}\sim\mathcal{N}(\bar{y},\sigma^2).
+\]
+
+The negative log-likelihood (NLL) is proportional to the mean squared error (MSE), assuming fixed variance:
+\[
+\boxed{
+L_{\mathrm{NLL}}\propto
+\sum_{i=1}^{N}(t_i-\bar{y}_i)^2
+}
+\]
+
+\subsection*{2. Binary Logistic Regression}
+
+Binary logistic regression uses the \textbf{sigmoid activation function}:
+\[
+\sigma(\bar{y})=\frac{1}{1+e^{-\bar{y}}}.
+\]
+
+The model predicts the probability $p=\sigma(\bar{y})$ of a \textbf{Bernoulli distribution}:
+\[
+P(t\mid\boldsymbol{x})=p^t(1-p)^{1-t},
+\qquad t\in\{0,1\}.
+\]
+
+The negative log-likelihood (NLL) is:
+\[
+\boxed{
+L_{\mathrm{NLL}}
+=-\sum_{i=1}^{N}\log P(t_i\mid\boldsymbol{x}_i)
+}
+\]
+or, equivalently:
+\[
+L_{\mathrm{NLL}}
+=-\sum_{i=1}^{N}
+\left[t_i\log p_i+(1-t_i)\log(1-p_i)\right].
+\]
+
+\subsection*{3. $K$-Class Logistic Regression}
+
+Multiclass logistic regression uses the \textbf{softmax activation function}:
+\[
+p_k=\operatorname{softmax}(\bar{\boldsymbol{y}})_k
+=\frac{e^{\bar{y}_k}}{\sum_{j=1}^{K}e^{\bar{y}_j}}.
+\]
+
+The model predicts a \textbf{categorical distribution} with probability vector:
+\[
+\boldsymbol{p}=(p_1,\ldots,p_K),
+\qquad \sum_{k=1}^{K}p_k=1.
+\]
+
+The negative log-likelihood (NLL), using a one-hot encoded target vector $\boldsymbol{t}_i$, is:
+\[
+\boxed{
+L_{\mathrm{NLL}}
+=-\sum_{i=1}^{N}\sum_{k=1}^{K}
+t_{ik}\log p_{ik}
+}
+\]
+
+\section{Q4.2 Define mean squared error and show how it can be derived using MLE. What assumptions do we make during such derivation? [10]}
 
 Mean Squared Error (MSE) is commonly used as a loss function for regression problems and can be derived from Maximum Likelihood Estimation (MLE) when we assume that the target variables, \( t \), conditioned on the inputs, \( \vec{x} \), are normally distributed with a mean equal to the output of the model, \( y(\vec{x}; \vec{w}) \), and variance \( \sigma^2 \). Under this assumption, the probability distribution for \( t \) is given by \( p(t|\vec{x}; \vec{w}) = \mathcal{N}(t; y(\vec{x}; \vec{w}), \sigma^2) \).
 
@@ -881,7 +1065,7 @@ E(\vec{w}) = \frac{1}{N} \sum_{i=1}^{N} (y(\vec{x}_i; \vec{w}) - t_i)^2.
 This derivation shows that when we assume a normal distribution for the model errors, the MLE approach naturally leads to the MSE as the loss function to be minimized.
 
 
-\section{Q4.2 Considering K-class logistic regression model, write down its parameters (including their size) and explain how we decide what classes the input data belong to (including the formula for the softmax function). [10]}
+\section{Q4.3 Considering K-class logistic regression model, write down its parameters (including their size) and explain how we decide what classes the input data belong to (including the formula for the softmax function). [10]}
 
 To extend the binary logistic regression to a \( K \)-class case, we define the model parameters as a weight matrix \( W \in \mathbb{R}^{D \times K} \), where \( D \) is the number of features and \( K \) is the number of classes. Each column \( W_{*,i} \) corresponds to the weights associated with class \( i \).
 
@@ -906,7 +1090,7 @@ E(W) = -\sum_{i=1}^{N} \log p(C_{t_i} | \vec{x}_i; W)
 This loss function is minimized using optimization algorithms such as minibatch stochastic gradient descent (SGD).
 
 
-\section{Q4.3 Explain the relationship between the sigmoid function and softmax. [5]}
+\section{Q4.4 Explain the relationship between the sigmoid function and softmax. [5]}
 
 The softmax function is a generalization of the sigmoid function to the case where there are multiple classes. For binary classification (\(K=2\)), the softmax function simplifies to the sigmoid function. Specifically, the sigmoid function is defined as:
 \[
@@ -926,13 +1110,13 @@ which is identical to the sigmoid function. Therefore, the softmax function can 
 
 The sigmoid function thus can be represented as a softmax function applied to a vector with two elements, where one element is the logit \(x\) and the other is zero. This connection shows the versatility of softmax as a multi-class sigmoid function.
 
-\section{Q4.4 Show that the softmax function is invariant towards constant shift. [5]}
+\section{Q4.5 Show that the softmax function is invariant towards constant shift. [5]}
 
 The main idea is that the term $e^c$ gets canceled out.
 
 $\text{softmax}(z_i + c) = \frac{e^{z_i + c}}{\sum_{j=1}^n e^{z_j + c}} = \frac{e^{z_i} e^{c}}{\sum_{j=1}^n e^{z_j} e^{c}} = \frac{e^{z_i}}{\sum_{j=1}^n e^{z_j}} = \text{softmax}(z_i)$
 
-\section{Q4.5 Write down an $L^2$-regularized minibatch SGD algorithm for training a K-class logistic regression model, including the explicit formulas (i.e., formulas you would use to code it in \texttt{numpy}) of the loss function and its gradient. [20]}
+\section{Q4.6 Write down an $L^2$-regularized minibatch SGD algorithm for training a K-class logistic regression model, including the explicit formulas (i.e., formulas you would use to code it in \texttt{numpy}) of the loss function and its gradient. [20]}
 To train a \( K \)-class logistic regression model, we use the minibatch stochastic gradient descent (SGD) with L2 regularization. The loss function is the regularized negative log-likelihood, and the gradient takes into account the regularization term.
 
 \subsection*{Minibatch SGD algorithm}
@@ -966,7 +1150,7 @@ The gradient of the loss function with L2 regularization is:
 Note that $1_t$ is a one-hot vector with a 1 in the position corresponding to the target class $t$.
 
 
-\section{Q4.6 Prove that decision regions of a multiclass logistic regression are convex. [10]}
+\section{Q4.7 Prove that decision regions of a multiclass logistic regression are convex. [10]}
 
 To prove the convexity of decision regions in multiclass logistic regression, consider two points \( x_A \) and \( x_B \) in the same decision region \( R_k \). The decision criterion for logistic regression is based on the linear functions \( x^T W \), where \( W \) is the weight matrix. A point \( x \) is in region \( R_k \) if and only if
 
@@ -979,7 +1163,7 @@ is the largest among all class scores. For two points \( x_A, x_B \in R_k \), an
 Given that both \( \hat{y}(x_A)_k \) and \( \hat{y}(x_B)_k \) are the largest scores for their respective points, \( \hat{y}(x)_k \) will also be the largest score for the convex combination, placing \( x \) in \( R_k \). This holds for any convex combination of points in \( R_k \), thus \( R_k \) is convex.
 
 
-\section{Q4.7 Considering a single-layer MLP with $D$ input neurons, $H$ hidden neurons, $K$ output neurons, hidden activation $f$, and output activation $a$, list its parameters (including their size) and write down how the output is computed. [10]}
+\section{Q4.8 Considering a single-layer MLP with $D$ input neurons, $H$ hidden neurons, $K$ output neurons, hidden activation $f$, and output activation $a$, list its parameters (including their size) and write down how the output is computed. [10]}
 
 A single-layer Multilayer Perceptron (MLP) with \( D \) input neurons, \( H \) hidden neurons, and \( K \) output neurons, uses the following parameters:
 
@@ -1008,7 +1192,7 @@ A single-layer Multilayer Perceptron (MLP) with \( D \) input neurons, \( H \) h
 \end{algorithmic}
 \end{algorithm}
 
-\section{Q4.8 List the definitions of frequently used MLP output layer activations (the ones producing parameters of a Bernoulli distribution and a categorical distribution). Then write down three commonly used hidden layer activations (sigmoid, tanh, ReLU). Explain why identity is not a suitable activation for hidden layers. [10]}
+\section{Q4.9 List the definitions of frequently used MLP output layer activations (the ones producing parameters of a Bernoulli distribution and a categorical distribution). Then write down three commonly used hidden layer activations (sigmoid, tanh, ReLU). Explain why identity is not a suitable activation for hidden layers. [10]}
 
 \subsection*{Output Layer Activations}
 \begin{itemize}
@@ -1052,7 +1236,7 @@ more identity-activated hidden layers does not increase representational power.
 Using identity in hidden layers prevents the network from learning nonlinear representations and makes depth useless: the
 model is equivalent to a single-layer linear model (linear regression / linear classifier) in the original input space.
 
-\section{Q4.9 Explain the role of initialization in training MLPs. Why is it problematic to initialize all weights to zero? What is a common strategy for random initialization, and why does it typically scale with the input dimension? [10]}
+\section{Q4.10 Explain the role of initialization in training MLPs. Why is it problematic to initialize all weights to zero? What is a common strategy for random initialization, and why does it typically scale with the input dimension? [10]}
 \subsection*{Role of initialization}
 Training an MLP with (mini)batch SGD is a nonconvex optimization problem, so the initial weights define the starting point
 of the optimization and strongly influence whether and how fast SGD makes progress. In particular, initialization determines
@@ -1081,7 +1265,7 @@ $M$ terms, $z=\sum_{j=1}^{M} x_j w_j$, so its variance typically grows with $M$ 
 increases. Choosing the weight scale to decrease with $M$ keeps activations (and thus gradients) in a reasonable range,
 reducing the risk of saturation/exploding values; the exact range becomes especially important for deeper networks.
 
-\section{Q4.10 You have trained two models on the same dataset: (1) logistic regression and (2) a multilayer perceptron with one hidden layer of 100 neurons. The MLP achieves 95\% training accuracy while logistic regression achieves 85\%. However, both achieve 84\% test accuracy. Interpret these results and explain what they suggest about the models and the data. [5]}
+\section{Q4.11 You have trained two models on the same dataset: (1) logistic regression and (2) a multilayer perceptron with one hidden layer of 100 neurons. The MLP achieves 95\% training accuracy while logistic regression achieves 85\%. However, both achieve 84\% test accuracy. Interpret these results and explain what they suggest about the models and the data. [5]}
 Logistic regression is a \emph{lower-capacity} (linear) model, while an MLP with a hidden layer of 100 neurons has
 \emph{much higher capacity} and can represent more complex (nonlinear) decision boundaries.
 
@@ -1103,7 +1287,7 @@ Because \emph{both} models achieve essentially the same test accuracy ($84\%$), 
     capacity control to reduce overfitting.
 \end{itemize}
 
-\section{Q4.11 You are supposed to train an MLP for regression that has several numeric features as the input. How would you preprocess them? Specifically, would you use polynomial features? Explain your decision. [5]}
+\section{Q4.12 You are supposed to train an MLP for regression that has several numeric features as the input. How would you preprocess them? Specifically, would you use polynomial features? Explain your decision. [5]}
 \subsection*{Preprocessing of numeric features}
 For an MLP trained with (mini)batch SGD, it is important that input features have comparable scales; otherwise different
 features effectively require different learning rates and optimization becomes poorly conditioned. A common solution is to
@@ -1510,7 +1694,76 @@ The \( F_1 \) score is the harmonic mean of precision and recall. It is defined 
 The \( F_{\beta} \) score generalizes the \( F_1 \) score by weighing recall more heavily than precision. It is defined as:
 \[ F_{\beta} = (1 + \beta^2) \times \frac{\text{Precision} \times \text{Recall}}{(\beta^2 \times \text{Precision}) + \text{Recall}} \]
 
-\section{Q5.10 Explain the difference between micro-averaged and macro-averaged $F_1$ scores. Under what circumstances do we use them? [10]}
+
+\section{Q5.10 Explain how changing the decision threshold of a binary logistic regression model affects precision and recall. What is a precision--recall curve and how is it constructed? Describe how you would tune the threshold if you want to maximize the \texttt{F1} score. [10]}
+
+\subsection*{1. Effect of Changing the Decision Threshold}
+
+Binary logistic regression predicts a probability $p=P(t=1\mid\boldsymbol{x})$. A threshold $\tau$ determines the predicted class: predict $1$ if $p\geq\tau$, otherwise predict $0$.
+
+\begin{itemize}
+    \item \textbf{Higher threshold:} Typically increases precision but decreases recall, since fewer examples are classified as positive.
+    \item \textbf{Lower threshold:} Typically increases recall but decreases precision, since more examples are classified as positive.
+\end{itemize}
+
+Precision and recall are defined as:
+\[
+\mathrm{Precision}=\frac{TP}{TP+FP},
+\qquad
+\mathrm{Recall}=\frac{TP}{TP+FN}.
+\]
+
+\subsection*{2. Precision--Recall Curve}
+
+A \textbf{precision--recall curve} illustrates the trade-off between precision and recall for different decision thresholds.
+
+It is constructed by:
+\begin{enumerate}
+    \item Computing predicted probabilities for all examples.
+    \item Applying different thresholds to obtain predicted classes.
+    \item Calculating precision and recall for each threshold.
+    \item Plotting precision against recall, with recall on the x-axis and precision on the y-axis.
+\end{enumerate}
+
+\subsection*{3. Maximizing the F1 Score}
+
+The \textbf{F1 score} is the harmonic mean of precision and recall:
+\[
+F_1=2\cdot\frac{\mathrm{Precision}\cdot\mathrm{Recall}}
+{\mathrm{Precision}+\mathrm{Recall}}.
+\]
+
+To maximize it, evaluate different thresholds on a validation set, calculate the corresponding F1 score, and select the threshold that gives the highest value:
+\[
+\boxed{
+\tau^*=\mathrm{arg\,max}_{\tau}\ F_1(\tau)
+}
+\]
+
+This selects the threshold that provides the best balance between precision and recall.
+
+
+\section{Q5.11 What is the area under the precision--recall curve, and what is its advantage over an \texttt{F1} score computed at a single decision threshold? [5]}
+
+The \textbf{Area Under the Precision--Recall Curve (AUPRC)} measures the overall performance of a binary classifier across different decision thresholds. It is calculated as the area under the precision--recall curve:
+\[
+\boxed{
+\mathrm{AUPRC}=\int_0^1 \mathrm{Precision}(\mathrm{Recall})\,d(\mathrm{Recall})
+}
+\]
+
+A higher AUPRC indicates better classification performance across different thresholds.
+
+\subsection*{Advantage over the F1 Score}
+
+The \textbf{F1 score} measures the harmonic mean of precision and recall at a single decision threshold, so its value depends on the chosen threshold.
+
+In contrast, AUPRC evaluates performance across all possible thresholds, providing a more complete picture of the model's performance without requiring a specific threshold to be selected.
+
+Therefore, AUPRC is useful for comparing classifiers and is particularly valuable for imbalanced datasets.
+
+
+\section{Q5.12 Explain the difference between micro-averaged and macro-averaged $F_1$ scores. Under what circumstances do we use them? [10]}
 \paragraph{Macro-averaged $F_1$.}
 Compute the $F_1$ score \emph{separately for each class} (one-vs-rest) and then average:
 \[
@@ -1528,7 +1781,7 @@ F_1^{\text{micro}}=\frac{2P^{\text{micro}}R^{\text{micro}}}{P^{\text{micro}}+R^{
 This effectively weights classes by their support (number of examples), so majority classes dominate. Use it when overall instance-level performance is the priority, especially under strong class imbalance.
 
 
-\section{Q5.11 Explain (using examples) why accuracy is not a suitable metric for unbalanced target classes, e.g., for a diagnostic test for a contagious disease. [5]}
+\section{Q5.13 Explain (using examples) why accuracy is not a suitable metric for unbalanced target classes, e.g., for a diagnostic test for a contagious disease. [5]}
 
 Accuracy is defined as the ratio of correctly predicted observations to the total observations. In the context of unbalanced datasets, particularly in disease diagnosis where the disease prevalence is low, a model might predict "no disease" for all patients and still achieve high accuracy. For example:
 
@@ -1635,15 +1888,15 @@ Let $\mathcal{D}$ be a collection of documents and $\mathcal{T}$ a collection of
 \begin{itemize}
   \item The probability of selecting a document $d$ uniformly at random from $\mathcal{D}$ is $P(d) = \frac{1}{|\mathcal{D}|}$.
   \item The information content of a document $I(d) = H(\mathcal{D}) = \log |\mathcal{D}|$.
-  \item The probability of a term $t$ occurring in a document $d$ is $P(t|d) = \frac{|\{d \in \mathcal{D} : t \in d\}|}{|\mathcal{D}|}$.
-  \item The information content of a term $t$ in a document $d$ is $I(t|d) = \log |\{d \in \mathcal{D} : t \in d\}|$.
-  \item The difference in information content of a document with and without a term is the IDF: $I(d) - I(t|d) = \log |\mathcal{D}| - \log |\{d \in \mathcal{D} : t \in d\}| = \text{IDF}(t)$.
+  \item The probability of a term $t$ occurring in a document $d$ is $P(d|t \in d) = \frac{1}{|\{d \in \mathcal{D} : t \in d\}|}$.
+  \item The information content of a term $t$ in a document $d$ is $I(d|t) = \log |\{d \in \mathcal{D} : t \in d\}|$.
+  \item The difference in information content of a document with and without a term is the IDF: $I(d) - I(d|t) = \log |\mathcal{D}| - \log |\{d \in \mathcal{D} : t \in d\}| = \text{IDF}(t)$.
 \end{itemize}
 
 The mutual information $I(\mathcal{D}; \mathcal{T})$ is calculated as:
 
 \[
-I(\mathcal{D}; \mathcal{T}) = \sum_{d, t \in d} P(d) \cdot P(t|d) \cdot (I(d) - I(t|d)).
+I(\mathcal{D}; \mathcal{T}) = \sum_{d, t \in d} P(d) \cdot P(t|d) \cdot (I(d) - I(d|t)).
 \]
 
 Given the definitions of TF and IDF, we can write:
@@ -2244,9 +2497,7 @@ investigate curation/leakage/artifacts before claiming a breakthrough.
 To estimate a reasonable range for classifier performance, you can use several methods. Cross-validation is a popular approach, where you split your data into $k$ subsets and train/test the model $k$ times, averaging the performance. Bootstrap sampling is another method that repeatedly samples data with replacement, training on one set and testing on the out-of-bag instances, which helps estimate the model’s variability. The holdout method involves splitting the data into a training and a test set, training on one and testing on the other, then repeating with different splits. You can calculate confidence intervals around your performance metric (like accuracy) from multiple runs to understand variability. Finally, examining bias-variance trade-offs with learning curves helps assess if your model is underfitting or overfitting, which can further refine your estimate of performance.
 }
 
-\part{Lecture 9}
-
-\section{Q9.1 Considering an averaging ensemble of $M$ models, prove the relation between the average mean squared error of the ensemble and the average error of the individual models, assuming the model errors have zero means and are uncorrelated. Use a formula to explain what uncorrelated errors mean in this context. [20]}
+\section{Q8.10 Considering an averaging ensemble of $M$ models, prove the relation between the average mean squared error of the ensemble and the average error of the individual models, assuming the model errors have zero means and are uncorrelated. Use a formula to explain what uncorrelated errors mean in this context. [20]}
 
 Let \( y_i(x) \) be the prediction of model \( i \) for an input \( x \) with true target \( t \), and \( \varepsilon_i(x) \) be the error of model \( i \) such that \( y_i(x) = t + \varepsilon_i(x) \). The mean squared error (MSE) of model \( i \) is:
 
@@ -2281,7 +2532,7 @@ Therefore, the MSE of the ensemble simplifies to:
 
 Hence, the average MSE of the ensemble is \( \frac{1}{M} \) times the average MSE of the individual models.
 
-\section{Q9.2 Explain knowledge distillation: what it is used for, describe how it is done. What is the loss function? How does it differ from standard training? [10]}
+\section{Q8.11 Explain knowledge distillation: what it is used for, describe how it is done. What is the loss function? How does it differ from standard training? [10]}
 \paragraph{What it is and what it is used for.}
 \emph{Knowledge distillation} trains a smaller/faster \textbf{student} model to mimic a stronger \textbf{teacher}
 model (often a large model or an ensemble). It is used when the teacher is too slow/large for deployment,
@@ -2320,46 +2571,10 @@ In distillation, the target is the teacher's \textbf{soft} distribution \(p_{\te
 which provides richer supervision (e.g., it tells the student not only the top class, but also which
 other classes are plausible), making it easier for the smaller model to learn the teacher's behavior.
 
-\section{Q9.3 Describe the difference between voting (hard voting) and averaging (soft voting) in classification ensembles. Assuming, you have classication into three classes, give an example of classifier outputs where hard voting and soft voting differ. [10]}
-\paragraph{Hard voting (majority vote).}
-Each base classifier outputs a \emph{single class label} (its $\arg\max$ class). The ensemble prediction is the class
-with the most votes:
-\[
-\hat{y} = \arg\max_{c\in\{1,2,3\}} \sum_{m=1}^{M}\mathbb{I}\!\left[\hat{y}^{(m)}=c\right].
-\]
 
-\paragraph{Soft voting (probability averaging).}
-Each base classifier outputs a \emph{probability vector} over classes. The ensemble averages these probabilities
-(and then takes $\arg\max$):
-\[
-\hat{y} = \arg\max_{c\in\{1,2,3\}} \frac{1}{M}\sum_{m=1}^{M} p^{(m)}(y=c\mid x).
-\]
-Soft voting uses the \emph{confidence} information; hard voting discards it.
+\part{Lecture 9}
 
-\paragraph{Example where they differ (3 classes).}
-Suppose we have $M=3$ classifiers with probability outputs:
-\[
-p^{(1)}=(0.34,\,0.33,\,0.33)\ \Rightarrow\ \hat{y}^{(1)}=1,
-\]
-\[
-p^{(2)}=(0.34,\,0.33,\,0.33)\ \Rightarrow\ \hat{y}^{(2)}=1,
-\]
-\[
-p^{(3)}=(0.01,\,0.99,\,0.00)\ \Rightarrow\ \hat{y}^{(3)}=2.
-\]
-
-\textbf{Hard voting:} votes are $(2 \text{ for class }1,\ 1 \text{ for class }2)$, so the ensemble predicts class $1$.
-
-\textbf{Soft voting:} average the probabilities:
-\[
-\bar{p}=\frac{1}{3}\Big((0.34,0.33,0.33)+(0.34,0.33,0.33)+(0.01,0.99,0.00)\Big)
-=(0.23,\,0.55,\,0.22),
-\]
-so the ensemble predicts class $2$.
-
-Hence, hard voting chooses class $1$ (majority labels) while soft voting chooses class $2$ (high-confidence classifier dominates).
-
-\section{Q9.4 List and explain three common heuristics used to control the growth of decision trees. Explain what problem it helps prevent and why. [10]}
+\section{Q9.1 List and explain three common heuristics used to control the growth of decision trees. Explain what problem it helps prevent and why. [10]}
 Decision trees can keep splitting until leaves are (nearly) pure, which often leads to \textbf{overfitting} (high variance):
 the tree starts fitting noise and dataset-specific quirks. The following heuristics \emph{pre-prune} the tree by limiting its complexity:
 
@@ -2379,7 +2594,7 @@ These heuristics prevent \textbf{overfitting} by restricting the tree's size/com
 A fully grown tree can achieve very low training error by memorizing the training set, but such detailed rules generalize poorly.
 By stopping growth early, we reduce variance (increase stability) at the cost of a small increase in bias, which typically improves test performance.
 
-\section{Q9.5 In a regression decision tree, state what values are kept in internal nodes, define the squared error criterion and describe how is a leaf split during training (without discussing splitting constraints). [10]}
+\section{Q9.2 In a regression decision tree, state what values are kept in internal nodes, define the squared error criterion and describe how is a leaf split during training (without discussing splitting constraints). [10]}
 Assume training data \(X \in \mathbb{R}^{N\times D}\) and targets \(t \in \mathbb{R}^N\).
 For any node \(T\), denote by \(I_T\) the set of training-example indices that fall into \(T\).
 
@@ -2429,7 +2644,7 @@ and choose \((d,s)\) that minimizes \(\Delta(d,s)\) (i.e., decreases the criteri
 Then replace the leaf \(T\) by an internal node with this split and create the two new leaves \(T_L, T_R\),
 each predicting its own mean \(t^{T_L}, t^{T_R}\).
 
-\section{Q9.6 Explain the CART algorithm for constructing a decision tree. Explain the relationship between the loss function that is optimized during the decision tree construction and the splitting criterion that is during the node splitting. [10]}
+\section{Q9.3 Explain the CART algorithm for constructing a decision tree. Explain the relationship between the loss function that is optimized during the decision tree construction and the splitting criterion that is during the node splitting. [10]}
 \paragraph{CART (Classification and Regression Trees): tree construction.}
 We are given training data \(X\in\mathbb{R}^{N\times D}\) and targets \(t\) (real-valued for regression, categorical for classification).
 A decision tree partitions the training set into leaf regions. For a node \(T\), let \(I_T\) denote the set of training indices that fall into \(T\).
@@ -2487,7 +2702,7 @@ CART chooses the split \((d,s)\) that \emph{minimizes} \(\Delta(d,s)\), i.e., yi
 \end{itemize}
 In all cases, the split decision is greedy and is driven by minimizing \(c_{T_L}+c_{T_R}-c_T\), which is directly derived from the underlying loss being minimized.
 
-\section{Q9.7 In a binary classification decision tree, state what values are kept in internal nodes, define the Gini index and describe how is a node split during training (without discussing splitting constraints). [10]}
+\section{Q9.4 In a binary classification decision tree, state what values are kept in internal nodes, define the Gini index and describe how is a node split during training (without discussing splitting constraints). [10]}
 Assume training data \(X \in \mathbb{R}^{N\times D}\) and binary targets \(t_i \in \{0,1\}\).
 For any node \(T\), let \(I_T\) be the set of training-example indices belonging to \(T\).
 
@@ -2540,7 +2755,7 @@ c_{\mathrm{Gini}}(T_L)+c_{\mathrm{Gini}}(T_R)
 Choose \((d,s)\) that minimizes \(\Delta(d,s)\) (equivalently, decreases the criterion the most),
 store \((d,s)\) in \(T\), and create the two new leaves \(T_L,T_R\) with their own empirical probabilities \(p_{T_L}, p_{T_R}\).
 
-\section{Q9.8 In a $K$-class classification decision tree, state what values are kept in internal nodes, define the entropy criterion and describe how is a node split during training (without discussing splitting constraints). [10]}
+\section{Q9.5 In a $K$-class classification decision tree, state what values are kept in internal nodes, define the entropy criterion and describe how is a node split during training (without discussing splitting constraints). [10]}
 
 
 In a \( K \)-class classification decision tree, the internal nodes hold the decision rules, typically a feature and a threshold that partitions the dataset into subsets.
@@ -2561,7 +2776,7 @@ The process of splitting a node during training involves:
     \item This process is recursively applied to each new node until the stopping criteria are met.
 \end{enumerate}
 
-\section{Q9.9 For binary classification, derive the Gini index from a squared error loss. [20]}
+\section{Q9.6 For binary classification, derive the Gini index from a squared error loss. [20]}
 
 
 Consider a binary classification setting with a set of training examples belonging to a leaf node \( T \). Let \( n_T(0) \) denote the number of examples with target value 0, \( n_T(1) \) the number of examples with target value 1, and \( p_T \) the proportion of examples with target value 1 in \( T \), i.e., \( p_T = \frac{n_T(1)}{n_T(0) + n_T(1)} \).
@@ -2588,7 +2803,7 @@ Expanding the terms, we get:
     
 which is proportional to the Gini impurity measure \( G(T) = 2p_T(1 - p_T) \) for a binary classification.
 
-\section{Q9.10 For $K$-class classification, derive the entropy criterion from a non-averaged NLL loss. [20]}
+\section{Q9.7 For $K$-class classification, derive the entropy criterion from a non-averaged NLL loss. [20]}
 
 Given a set of training examples \(I_T\) corresponding to a leaf node \(T\) in a decision tree for K-class classification, let \(n_T(k)\) denote the count of examples in \(T\) with target class \(k\). The probability of class \(k\) in \(T\) is given by \(p_T(k) = \frac{n_T(k)}{|I_T|}\).
 
@@ -2616,7 +2831,7 @@ L(p_T) = |I_T| \cdot H(p_T).
 
 This concludes the derivation, showing that minimizing the non-averaged NLL loss is equivalent to minimizing the entropy of the predicted class distribution within a leaf node of a decision tree.
 
-\section{Q9.11 Describe how is a random forest trained (including bagging and a random subset of features) and how is prediction performed for regression and classification. [10]}
+\section{Q9.8 Describe how is a random forest trained (including bagging and a random subset of features) and how is prediction performed for regression and classification. [10]}
 
 A random forest is an ensemble learning method that operates by constructing a multitude of decision trees during training and outputting the class that is the mode of the classes (classification) or mean prediction (regression) of the individual trees.
 
@@ -2645,6 +2860,29 @@ For prediction, the responses from all trees in the forest are aggregated:
 \end{itemize}
 
 The random forest algorithm leverages the power of multiple decision trees to reduce variance and avoid overfitting, providing robust predictions for both regression and classification tasks.
+
+\section{Q9.9 Under what circumstances can a decision tree be considered a universal approximator? [5]}
+
+A \textbf{decision tree} can be considered a universal approximator if it is allowed sufficient depth and a sufficiently large number of leaf nodes.
+
+For any continuous function defined on a compact input space, a decision tree can approximate it to arbitrary accuracy by recursively partitioning the input space into smaller regions and assigning an appropriate constant prediction to each leaf.
+
+As the number of splits increases, the regions become smaller and the approximation improves. Therefore, for any $\epsilon>0$, a sufficiently large tree can achieve an approximation error smaller than $\epsilon$.
+
+Additionally, a decision tree can represent any labeling of a finite dataset exactly, given enough depth and leaf nodes.
+
+
+\section{Q9.10 Explain why replacing a feature $x_1$ with $\log x_1$ changes nothing for a trained decision tree, but changes the function learned by an MLP. [5]}
+
+A \textbf{decision tree} relies on threshold-based splits rather than the actual feature values. Since $\log(x_1)$ is strictly monotonically increasing for $x_1>0$, the ordering of data points remains unchanged. Every split $x_1\leq t$ can be equivalently expressed as:
+\[
+\log(x_1)\leq\log(t).
+\]
+Therefore, the tree produces the same partitions and predictions, provided its thresholds are transformed accordingly.
+
+An \textbf{MLP}, however, uses the actual numerical feature values in weighted sums and activation functions. Replacing $x_1$ with $\log(x_1)$ changes these values nonlinearly, affecting the learned weights and resulting function.
+
+Thus, decision trees are invariant to strictly monotonic feature transformations (with adjusted thresholds), whereas MLPs are generally not.
 
 \part{Lecture 10}
 
@@ -2701,99 +2939,120 @@ For \(f:\mathbb{R}^D\to\mathbb{R}\), the quadratic approximation uses the Hessia
 \]
 i.e.\ we precondition the gradient by the inverse curvature matrix. 
 
-\section{Q10.3 Write down the loss function that we optimize in gradient-boosted decision trees while constructing $t$ tree. Then, define $g_i$ and $h_i$ and show the value $w_{\tau}$ of optimal prediction in node $\tau$ and the criterion used during node splitting. Explain how the loss formulation relates to Taylor's expansions. [20]}
-We use an additive model
-\[
-y(x_i) = \sum_{j=1}^{T} y_j(x_i; w_j),
-\]
-where \(w_j\) are the (leaf-value) parameters of tree \(j\).
+\section{Q10.3 For gradient-boosted decision trees: (a) write down the loss function that we optimize while constructing the $t$th tree; (b) define $g_i$ and $h_i$; (c) derive the value $w_T$ of the optimal prediction in a node $T$; (d) write down the criterion used during node splitting; (e) explain how the loss formulation relates to Taylor's expansions. [20]}
 
-\paragraph{Objective while constructing the \(t\)-th tree.}
-When trees \(1,\dots,t-1\) are fixed, we optimize only \(w_t\):
+We use an additive model:
 \[
-E^{(t)}(w_t; w_{1..t-1})
-= \sum_i \ell\!\Bigl(t_i,\; y^{(t-1)}(x_i) + y_t(x_i; w_t)\Bigr)
-+ \frac{\lambda}{2}\|w_t\|^2,
+\hat{y}(x_i)=\sum_{j=1}^{t}y_j(x_i;w_j),
 \]
-where \(y^{(t-1)}(x_i)=\sum_{j=1}^{t-1} y_j(x_i; w_j)\).
+where $w_j$ are the leaf-value parameters of tree $j$.
 
-\paragraph{Second-order (Taylor) approximation and definitions of \(g_i, h_i\).}
-Let \(y\) denote the current prediction argument of the loss. Define
+\paragraph{(a) Objective while constructing the $t$th tree.}
+
+With the previous $t-1$ trees fixed, we optimize only the new tree:
 \[
-g_i
-= \left.\frac{\partial \ell(t_i, y)}{\partial y}\right|_{y = y^{(t-1)}(x_i)},
+\boxed{
+E^{(t)}(w_t)=
+\sum_i \ell\left(t_i,\hat{y}^{(t-1)}(x_i)+y_t(x_i;w_t)\right)
++\frac{\lambda}{2}\|w_t\|^2
+}
+\]
+where
+\[
+\hat{y}^{(t-1)}(x_i)=\sum_{j=1}^{t-1}y_j(x_i;w_j),
+\]
+and $\lambda$ controls regularization.
+
+\paragraph{(b) Definitions of $g_i$ and $h_i$.}
+
+Using the current prediction $\hat{y}^{(t-1)}(x_i)$, we define the first and second derivatives of the loss:
+\[
+\boxed{
+g_i=\left.\frac{\partial\ell(t_i,y)}{\partial y}\right|_{y=\hat{y}^{(t-1)}(x_i)},
 \qquad
-h_i
-= \left.\frac{\partial^2 \ell(t_i, y)}{\partial y^2}\right|_{y = y^{(t-1)}(x_i)}.
-\]
-Using a second-order Taylor expansion of \(\ell(t_i, y^{(t-1)}(x_i)+y_t(x_i))\) around \(y^{(t-1)}(x_i)\),
-\[
-\ell\!\Bigl(t_i, y^{(t-1)}(x_i)+y_t(x_i)\Bigr)
-\approx
-\ell\!\Bigl(t_i, y^{(t-1)}(x_i)\Bigr)
-+ g_i\, y_t(x_i)
-+ \frac{1}{2} h_i\, y_t(x_i)^2.
-\]
-Dropping the constant term \(\sum_i \ell(t_i, y^{(t-1)}(x_i))\), the approximate objective is
-\[
-\tilde E^{(t)}(w_t)
-\approx
-\sum_i \left[g_i\, y_t(x_i) + \frac{1}{2} h_i\, y_t(x_i)^2\right]
-+ \frac{\lambda}{2}\|w_t\|^2
-+ \text{const}.
+h_i=\left.\frac{\partial^2\ell(t_i,y)}{\partial y^2}\right|_{y=\hat{y}^{(t-1)}(x_i)}.
+}
 \]
 
-\paragraph{Leaf/node form and optimal \(w_\tau\).}
-Let \(\tau\) be a leaf (node) of tree \(t\), \(I_\tau\) the indices of examples in \(\tau\), and let the tree predict a constant
-\(w_\tau\) in that leaf, i.e. \(y_t(x_i)=w_\tau\) for all \(i\in I_\tau\).
-Then
+Using a second-order Taylor expansion and dropping constant terms, the approximate objective becomes:
 \[
-\tilde E^{(t)}(w_t)
-\approx
-\sum_{\tau}\left[
-\left(\sum_{i\in I_\tau} g_i\right) w_\tau
-+ \frac{1}{2}\left(\sum_{i\in I_\tau} h_i\right) w_\tau^2
-\right]
-+ \frac{\lambda}{2}\sum_{\tau} w_\tau^2
-+ \text{const}.
-\]
-Taking derivative w.r.t. \(w_\tau\) and setting to zero gives the optimal leaf value
-\[
-w_\tau^\ast
+\tilde{E}^{(t)}
 =
--\frac{\sum_{i\in I_\tau} g_i}{\lambda + \sum_{i\in I_\tau} h_i}.
+\sum_i\left[g_i y_t(x_i)+\frac{1}{2}h_i y_t(x_i)^2\right]
++\frac{\lambda}{2}\|w_t\|^2.
 \]
 
-\paragraph{Splitting criterion (gain / best split).}
-Define the aggregated statistics in a node \(\tau\):
+\paragraph{(c) Optimal prediction $w_T$ in a node $T$.}
+
+Let $\mathcal{I}_T$ be the set of training examples belonging to node $T$. Since all examples in this leaf receive the same prediction $w_T$, the objective becomes:
 \[
-G_\tau = \sum_{i\in I_\tau} g_i, \qquad H_\tau = \sum_{i\in I_\tau} h_i.
+\tilde{E}^{(t)}
+=
+\sum_T\left[
+G_T w_T+\frac{1}{2}(H_T+\lambda)w_T^2
+\right],
 \]
-Substituting \(w_\tau^\ast\) back into the approximate objective yields the (minimum reachable) score
+where
 \[
-\tilde E^{(t)}(w^\ast)
-\approx
--\frac{1}{2}\sum_{\tau}\frac{G_\tau^2}{\lambda + H_\tau} + \text{const}.
+G_T=\sum_{i\in\mathcal{I}_T}g_i,
+\qquad
+H_T=\sum_{i\in\mathcal{I}_T}h_i.
 \]
-Therefore, when considering a split of a node \(\tau\) into \(\tau_L,\tau_R\), the improvement (gain) is
+
+Taking the derivative with respect to $w_T$ and setting it to zero:
 \[
+\frac{\partial\tilde{E}^{(t)}}{\partial w_T}
+=G_T+(H_T+\lambda)w_T=0.
+\]
+
+Therefore, the optimal prediction in node $T$ is:
+\[
+\boxed{
+w_T^*=-\frac{G_T}{H_T+\lambda}
+=-\frac{\sum_{i\in\mathcal{I}_T}g_i}
+{\lambda+\sum_{i\in\mathcal{I}_T}h_i}.
+}
+\]
+
+\paragraph{(d) Criterion used during node splitting.}
+
+Substituting the optimal leaf values into the objective gives the minimum approximate loss:
+\[
+\boxed{
+\tilde{E}^{(t)}(w^*)
+=-\frac{1}{2}\sum_T\frac{G_T^2}{H_T+\lambda}
++\text{const}.
+}
+\]
+
+For a proposed split of node $T$ into left and right children $T_L$ and $T_R$, the gain is:
+\[
+\boxed{
 \mathrm{Gain}
 =
-\frac{1}{2}\left(
-\frac{G_{\tau_L}^2}{\lambda+H_{\tau_L}}
+\frac{1}{2}\left[
+\frac{G_{T_L}^2}{H_{T_L}+\lambda}
 +
-\frac{G_{\tau_R}^2}{\lambda+H_{\tau_R}}
+\frac{G_{T_R}^2}{H_{T_R}+\lambda}
 -
-\frac{G_{\tau}^2}{\lambda+H_{\tau}}
-\right),
+\frac{G_T^2}{H_T+\lambda}
+\right].
+}
 \]
-and CART-style training chooses the split maximizing \(\mathrm{Gain}\)
-(equivalently minimizing the post-split value of the approximate loss).
 
-\paragraph{How this relates to Taylor expansions.}
-The whole construction comes from replacing the true loss (after adding tree \(t\)) by its \emph{second-order Taylor approximation}
-around the current ensemble prediction \(y^{(t-1)}(x_i)\). The coefficients \(g_i\) and \(h_i\) are exactly the first and second
-derivatives of the loss at that point, so the split criterion is derived from minimizing a local quadratic model of the loss.
+The algorithm chooses the split with the highest gain, since it provides the largest reduction in the approximate loss.
+
+\paragraph{(e) Relation to Taylor expansions.}
+
+The objective is derived using a \textbf{second-order Taylor expansion} of the original loss around the current ensemble prediction $\hat{y}^{(t-1)}(x_i)$:
+\[
+\ell(t_i,\hat{y}^{(t-1)}+y_t)
+\approx
+\ell(t_i,\hat{y}^{(t-1)})
++g_i y_t+\frac{1}{2}h_i y_t^2.
+\]
+
+Thus, $g_i$ and $h_i$ represent the first and second derivatives of the loss. This approximation replaces the original loss with a local quadratic function, making it possible to derive the optimal leaf values and splitting criterion analytically.
 
 \section{Q10.4 List and explain three common techniques used in gradient boosting (beyond the basic algorithm) for preventing overfitting. [10]}
 Gradient boosting can overfit because later trees may start correcting \emph{noise} in the training set.
@@ -2958,7 +3217,7 @@ Principal Component Analysis (PCA) can be computed using Singular Value Decompos
     \item Compute the SVD of \( \tilde{X} \), which is given by \( \tilde{X} = U\Sigma V^T \).
     \item The columns of \( V \) (right singular vectors) correspond to the principal components of \( X \).
     \item To reduce the dimensionality to \( M \), select the first \( M \) columns of \( V \), and the first \( M \) singular values from \( \Sigma \).
-    \item The projection of \( X \) onto the \( M \)-dimensional subspace is given by \( X_M = X V_M \), where \( V_M \) is the matrix containing the first \( M \) columns of \( V \).
+    \item The projection of \( X \) onto the \( M \)-dimensional subspace is given by \( X_M = \tilde{X} V_M \), where \( V_M \) is the matrix containing the first \( M \) columns of \( V \).
 \end{enumerate}
 
 This works because the singular values in \( \Sigma \) represent the amount of variance captured by each principal component, and the columns of \( V \) are the directions along which the variance is maximized. By taking the first \( M \) components, we retain the features that capture the most variance in the data.
@@ -2977,7 +3236,33 @@ Approximating the matrix in terms of Frobenius norm means keeping the most varia
 \end{gathered}
 \]
 
-\section{Q11.4 Describe how SVD can be used in recommender systems. What are the advantages of using SVD instead of the full user-interaction matrix? [10]}
+\section{Q11.4 Explain in what sense the principal components of a data matrix $X$ explain the variance in the data, and how you determine the proportion of the total variance retained when reducing the dimension to $M$. [5]}
+
+Principal Component Analysis (PCA) finds orthogonal directions (principal components) that capture the maximum variance in the data. The first principal component captures the largest possible variance, and each subsequent component captures the largest remaining variance while being orthogonal to the previous ones.
+
+The principal components are the eigenvectors of the covariance matrix:
+\[
+S=\frac{1}{N-1}X^\top X,
+\]
+assuming $X$ is centred. The corresponding eigenvalues
+\[
+\lambda_1\geq\lambda_2\geq\cdots\geq\lambda_D
+\]
+represent the variance explained by each component.
+
+When reducing the dimensionality to $M$ components, the proportion of the total variance retained is:
+\[
+\boxed{
+\mathrm{Variance\ Retained}
+=
+\frac{\sum_{j=1}^{M}\lambda_j}
+{\sum_{j=1}^{D}\lambda_j}
+}
+\]
+
+Thus, selecting the $M$ largest eigenvalues maximizes the variance retained in the reduced representation.
+
+\section{Q11.5 Describe how SVD can be used in recommender systems. What are the advantages of using SVD instead of the full user-interaction matrix? [10]}
 Let $R \in \mathbb{R}^{m \times n}$ be a user--item interaction matrix (rows = users, columns = items; entries are ratings, likes, clicks, etc.). Such matrices are typically very large, sparse, and noisy. 
 
 \subsection*{Using SVD for recommendation (latent-factor modelling)}
@@ -3010,7 +3295,7 @@ Recommendations for user $u$ are obtained by ranking items $i$ by $\hat{r}_{ui}$
 
 \paragraph{Note.} In real systems, ``pure'' SVD is often adapted (e.g., regularization, handling implicit feedback, alternative loss functions), but the core idea remains low-rank latent factors derived from SVD-like matrix factorization. 
 
-\section{Q11.5 Given a data matrix $X$, write down the algorithm for computing the PCA of dimension $M$ using the power iteration algorithm. [20]}
+\section{Q11.6 Given a data matrix $X$, write down the algorithm for computing the PCA of dimension $M$ using the power iteration algorithm. [20]}
 
 \begin{algorithm}[H]
 \caption{Computing PCA --- The Power Iteration Algorithm}
@@ -3035,13 +3320,13 @@ Recommendations for user $u$ are obtained by ranking items $i$ by $\hat{r}_{ui}$
 \end{itemize}
 \end{algorithm}
 
-\section{Q11.6 List at least two applications of SVD or PCA. [5]}
+\section{Q11.7 List at least two applications of SVD or PCA. [5]}
 
 Singular Value Decomposition (SVD) and Principal Component Analysis (PCA) are widely used in various applications. One common application is image compression, where SVD or PCA is used to reduce the dimensionality of image data by retaining only the most significant components, effectively reducing storage requirements without sacrificing much image quality. Another application is topic modeling in natural language processing (NLP), where PCA or SVD is applied to text data, such as in Latent Semantic Analysis (LSA), to extract underlying patterns in word usage and identify the most important topics in a corpus of documents. These techniques are essential for simplifying complex data and uncovering hidden structures in a wide range of domains.
 
 Also, PCA is often used in data visualization to reduce high-dimensional data to 2 or 3 dimensions for plotting, allowing for better visualization of the data distribution and relationships between data points.
 
-\section{Q11.7 Describe the $K$-means algorithm, including the \texttt{kmeans++} initialization. What is it used for? What is the loss function that the algorithm optimizes? What can you say about the algorithm convergence? [20]}
+\section{Q11.8 Describe the $K$-means algorithm, including the \texttt{kmeans++} initialization. What is it used for? What is the loss function that the algorithm optimizes? What can you say about the algorithm convergence? [20]}
 \paragraph{What it is used for.}
 $K$-means is an \emph{unsupervised} clustering method: given data points $x_1,\dots,x_N \in \mathbb{R}^D$ and a chosen number of clusters $K$, it partitions the points into $K$ groups and represents each group by a \emph{cluster center} (centroid). 
 
@@ -3098,7 +3383,7 @@ Each iteration \emph{does not increase} the objective:
 \end{itemize}
 Therefore, $K$-means converges to a \emph{local optimum} (not necessarily the global one) and is sensitive to initialization; a common practice is to run it multiple times with different initializations and keep the solution with the lowest $J$. 
 
-\section{Q11.8 Name at least two clustering algorithms. What is their main principle? How do they differ? [10]}
+\section{Q11.9 Name at least two clustering algorithms. What is their main principle? How do they differ? [10]}
 \subsection*{K-means Clustering}
 Approach: Partitional clustering algorithm that divides data into $k$ clusters by minimizing the variance within each cluster.
 How it works: The algorithm iteratively assigns points to the nearest cluster center (centroid) and updates the centroid based on the mean of points in each cluster. This process is repeated until convergence.
@@ -3303,7 +3588,38 @@ Given two trained models and a test set $\{ (x_1, t_1), \ldots, (x_N, t_N) \}$, 
 (The calculation of the p-value is not exactly as I say here, because the algorithm actually returns $\beta$)
 
 \section{Q12.9 Explain why the paired bootstrap test does not produce a true p-value, even though it can be useful for model comparison. What is the fundamental difference between the distribution obtained through bootstrap resampling and the distribution required for proper hypothesis testing? [10]}
-TODO
+
+The paired bootstrap test does not produce a true p-value because it estimates the distribution of the performance differences under the empirical distribution of the observed data, rather than under the null hypothesis.
+
+The fundamental difference is:
+
+\begin{itemize}
+    \item \textbf{Bootstrap distribution:} We repeatedly sample examples with replacement from the original test set. This approximates the sampling distribution of the performance difference under the observed data distribution. It therefore reflects the observed difference between models.
+    
+    \item \textbf{Null distribution:} For a proper hypothesis test, we need the distribution of the test statistic assuming that the null hypothesis is true, i.e., that the two models have equal performance.
+\end{itemize}
+
+In the paired bootstrap test, we calculate the performance difference:
+\[
+D = E(y) - E(z)
+\]
+
+and estimate its distribution by bootstrap resampling. The proportion of bootstrap differences satisfying
+\[
+D_{\text{bootstrap}} \leq 0
+\]
+estimates how often model \(y\) would perform no better than model \(z\) under the empirical data distribution.
+
+However, this is not a p-value, because the bootstrap distribution is not generated under the null hypothesis.
+
+For a proper hypothesis test, we need to construct the null distribution, for example, using a random permutation test. In this approach, we randomly swap the predictions of models \(y\) and \(z\) for each test example, simulating the assumption that neither model has an advantage.
+
+The p-value is then calculated as the proportion of permuted test statistics that are at least as extreme as the observed test statistic:
+\[
+p = P(D_{\text{perm}} \geq D_{\text{obs}} \mid H_0)
+\]
+
+Therefore, the paired bootstrap is useful for estimating uncertainty and comparing model performance, but its estimated proportion of negative differences should not be interpreted as a true p-value.
 
 \part{Lecture 13}
 
